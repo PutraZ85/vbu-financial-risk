@@ -7,7 +7,7 @@ datasets used in:
 > Said Jadid Abdulkadir. "When Undersampling Should Stop: Applying
 > Variance-Based Undersampling to Financial Risk Prediction."
 > *PeerJ Computer Science*, 2026.
-> DOI: [INSERT DOI]
+> Zenodo: https://doi.org/10.5281/zenodo.20806270
 
 ---
 
@@ -18,52 +18,90 @@ datasets used in:
 | `vbu_pipeline.py` | Canonical VBU implementation (SEED=1, e=0.03) |
 | `baselines_pipeline.py` | Six baseline undersampling methods |
 | `statistical_analysis.py` | Non-parametric statistical test suite |
+| `download_datasets.py` | Downloads raw datasets from UCI (alternative path) |
 | `requirements.txt` | Python package dependencies |
-| `data/default_of_credit_card_clients.csv` | Credit Card Default (preprocessed) |
-| `data/bank-full.csv` | Bank Marketing (preprocessed) |
-| `data/Customer Churn.csv` | Iranian Churn (preprocessed) |
-| `data/Taiwanese_Bankruptcy.csv` | Taiwanese Bankruptcy (preprocessed) |
+| `LICENSE.txt` | MIT License |
 | `README.md` | This file |
+
+The four preprocessed datasets are **not** stored in this GitHub
+repository due to file size. They are available on Zenodo alongside
+an archived snapshot of this code:
+https://doi.org/10.5281/zenodo.20806270
 
 ---
 
 ## Datasets
 
-The four preprocessed datasets are included in the `data/` folder
-of this archive. These are the exact files used to produce the
-results reported in the paper. Using these files guarantees exact
-reproduction of all reported numbers.
+Two paths are available to obtain the datasets.
 
-The datasets originate from the UCI Machine Learning Repository.
-The preprocessing applied to each dataset is described below.
+### Path A — Preprocessed CSVs from Zenodo (recommended)
 
-| Dataset | Source | Task | N | Features | IR |
-|---|---|---|---|---|---|
-| Credit Card Default | [UCI 350](https://archive.ics.uci.edu/dataset/350) | Credit default | 29,965 | 23 | 3.52 |
-| Bank Marketing | [UCI 222](https://archive.ics.uci.edu/dataset/222) | Subscription | 45,211 | 48 | 7.55 |
-| Iranian Churn | [UCI 563](https://archive.ics.uci.edu/dataset/563) | Churn | 2,850 | 13 | 5.39 |
-| Taiwanese Bankruptcy | [UCI 572](https://archive.ics.uci.edu/dataset/572) | Bankruptcy | 6,819 | 95 | 30.00 |
+Download the Zenodo archive at https://doi.org/10.5281/zenodo.20806270.
+The `data/` folder contains four preprocessed CSVs — these are the
+exact files used to produce all results reported in the paper.
+Using these files guarantees exact reproduction of all reported numbers.
 
-### Preprocessing applied
+Place the four files in a `data/` folder in the same directory as
+the pipeline scripts:
 
-**Credit Card Default** (`default_of_credit_card_clients.csv`):
-Converted from the original .xls file. 35 duplicate rows removed,
-yielding 29,965 records. Target column `default payment next month`
-is already 0/1. Numeric features z-scored. Positive class = 1.
+```
+vbu-financial-risk/
+├── data/
+│   ├── credit_card_default.csv
+│   ├── bank_marketing.csv
+│   ├── iranian_churn.csv
+│   └── taiwanese_bankruptcy.csv
+├── vbu_pipeline.py
+├── baselines_pipeline.py
+...
+```
 
-**Bank Marketing** (`bank-full.csv`):
-Categorical features one-hot encoded. Target column `y` recoded
-(yes=1, no=0). Numeric features z-scored. No rows dropped.
-Positive class = 1 (subscribed).
+### Path B — Raw downloads from UCI
 
-**Iranian Churn** (`Customer Churn.csv`):
-Original CSV from UCI used directly. Imputation and z-score
-standardisation applied. Target column `Churn`. Positive class = 1.
+If you prefer to start from the original UCI files, run:
 
-**Taiwanese Bankruptcy** (`Taiwanese_Bankruptcy.csv`):
-Target column `Bankrupt?` already 0/1. Standard preprocessing:
-imputation, z-score normalisation of all numeric features.
-Positive class = 1 (bankrupt firm).
+```bash
+pip install ucimlrepo
+python download_datasets.py
+```
+
+This downloads the four raw datasets from the UCI Machine Learning
+Repository. Note that raw UCI files require the same preprocessing
+steps applied by the authors before they will reproduce the exact
+reported numbers.
+
+---
+
+## Dataset Details
+
+All four datasets use `class` as the target column and `1` as the
+positive (minority) class label.
+
+| Dataset | File | UCI ID | Task | N | Features | IR |
+|---|---|---|---|---|---|---|
+| Credit Card Default | `credit_card_default.csv` | [350](https://archive.ics.uci.edu/dataset/350) | Credit default | 29,965 | 23 | 3.52 |
+| Bank Marketing | `bank_marketing.csv` | [222](https://archive.ics.uci.edu/dataset/222) | Subscription | 45,211 | 48 | 7.55 |
+| Iranian Churn | `iranian_churn.csv` | [563](https://archive.ics.uci.edu/dataset/563) | Churn | 2,850 | 13 | 5.39 |
+| Taiwanese Bankruptcy | `taiwanese_bankruptcy.csv` | [572](https://archive.ics.uci.edu/dataset/572) | Bankruptcy | 6,819 | 95 | 30.00 |
+
+### Preprocessing applied (Path A CSVs)
+
+**Credit Card Default** (`credit_card_default.csv`):
+Converted from original .xls. 35 duplicate rows removed, yielding
+29,965 records. Target recoded to `class` (1 = defaulted, 0 = not).
+Numeric features z-scored.
+
+**Bank Marketing** (`bank_marketing.csv`):
+Categorical features one-hot encoded. Target recoded to `class`
+(1 = subscribed, 0 = not). Numeric features z-scored. No rows dropped.
+
+**Iranian Churn** (`iranian_churn.csv`):
+Original CSV from UCI. Target recoded to `class` (1 = churned, 0 = not).
+Imputation and z-score standardisation applied.
+
+**Taiwanese Bankruptcy** (`taiwanese_bankruptcy.csv`):
+Target recoded to `class` (1 = bankrupt, 0 = not). Imputation and
+z-score normalisation applied.
 
 ---
 
@@ -75,13 +113,15 @@ Positive class = 1 (bankrupt firm).
 pip install -r requirements.txt
 ```
 
-### Step 2 — Run VBU pipeline
+### Step 2 — Obtain datasets (choose Path A or Path B above)
+
+### Step 3 — Run VBU pipeline
 
 Edit the configuration block at the top of `vbu_pipeline.py`:
 
 ```python
-PATH         = "data/default_of_credit_card_clients.csv"
-TARGET       = "default payment next month"
+PATH         = "data/credit_card_default.csv"
+TARGET       = "class"
 POS          = 1
 DATASET_NAME = "credit_card_default"
 ```
@@ -94,16 +134,16 @@ python vbu_pipeline.py
 
 Results are appended to `outputs/results_long.csv`.
 
-Repeat with each dataset by updating the configuration block:
+Repeat for each dataset:
 
 | Dataset | PATH | TARGET | POS |
 |---|---|---|---|
-| Credit Card Default | `data/default_of_credit_card_clients.csv` | `default payment next month` | 1 |
-| Bank Marketing | `data/bank-full.csv` | `y` | 1 |
-| Iranian Churn | `data/Customer Churn.csv` | `Churn` | 1 |
-| Taiwanese Bankruptcy | `data/Taiwanese_Bankruptcy.csv` | `Bankrupt?` | 1 |
+| Credit Card Default | `data/credit_card_default.csv` | `class` | 1 |
+| Bank Marketing | `data/bank_marketing.csv` | `class` | 1 |
+| Iranian Churn | `data/iranian_churn.csv` | `class` | 1 |
+| Taiwanese Bankruptcy | `data/taiwanese_bankruptcy.csv` | `class` | 1 |
 
-### Step 3 — Run baselines
+### Step 4 — Run baselines
 
 ```bash
 python baselines_pipeline.py
@@ -111,7 +151,7 @@ python baselines_pipeline.py
 
 Uses the same configuration block as `vbu_pipeline.py`.
 
-### Step 4 — Run statistical analysis
+### Step 5 — Run statistical analysis
 
 ```bash
 python statistical_analysis.py
@@ -138,8 +178,7 @@ Reads from `outputs/results_long.csv` and writes outputs to
 
 ## Diagnostic Override
 
-To engage the Diagnostic Override on Cohort B datasets (bypasses
-the Yamane Gatekeeper):
+To engage the Diagnostic Override on Cohort B datasets:
 
 ```python
 DIAGNOSTIC_OVERRIDE = {
@@ -156,8 +195,8 @@ Results under override are labelled `VBU_override` in the output.
 
 ## Expected Output
 
-After running all steps, `outputs/results_long.csv` contains one row
-per (dataset, config, method, split, metric) combination. Key columns:
+After running all steps, `outputs/results_long.csv` contains one
+row per (dataset, config, method, split, metric) combination:
 
 - `dataset` — dataset name
 - `config` — `config1_raw` or `config2_rfecv`
@@ -171,13 +210,11 @@ per (dataset, config, method, split, metric) combination. Key columns:
 
 ## License
 
-MIT License. See LICENSE file.
+MIT License. See LICENSE.txt.
 
 ---
 
 ## Citation
-
-If you use this code or data, please cite:
 
 ```bibtex
 @article{zakaria2026vbu_finance,
@@ -197,5 +234,5 @@ If you use this code or data, please cite:
 ## Acknowledgements
 
 All datasets originate from the UCI Machine Learning Repository.
-The preprocessed versions included here were prepared by the authors
+The preprocessed versions on Zenodo were prepared by the authors
 to guarantee exact reproduction of the reported results.
